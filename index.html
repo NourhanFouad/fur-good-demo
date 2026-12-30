@@ -221,19 +221,21 @@ function renderDonor() {
   const p = 1 / (1 + Math.exp(-z));
   $("prob").textContent = Math.round(p * 100) + "%";
   const expected = p * Math.max(10, num("lastamt", 25) * 1.1);
-  const ask = Math.round(expected / 5) * 5;
-  $("ask").textContent = ask >= 10 ? "Ask for about " + ask + " (expected value " + expected.toFixed(0) + ")." : "This supporter is unlikely to give right now. Wait for a better moment or ask for time instead of money.";
-  return {p, ask};
+  const worth = p >= 0.15;
+  const ask = worth ? Math.max(10, Math.round(expected / 5) * 5) : 0;
+  $("ask").textContent = worth ? "Ask for about " + ask + " (expected value " + expected.toFixed(0) + ")." : "This supporter is unlikely to give right now. Ask for time or a share instead of money, and come back after the next update.";
+  return {p, ask, worth};
 }
 
 $("copy").addEventListener("click", () => {
-  const p = profile(); const {p: prob, ask} = renderDonor();
+  const p = profile(); const {p: prob, ask, worth} = renderDonor();
   const kind = p.is_dog ? "dog" : "cat";
   const days = $("score").textContent;
   const text = "Meet a " + kind + " who has been waiting. Typical wait for a profile like this one: " + days + " days. " +
     (p.has_name ? "They already have a name, which means somebody loved them once. " : "") +
-    "A gift of " + ask + " covers food, a health check and a place to sleep this month. " +
-    "Every gift today moves this one animal closer to a home. Reply to this message and I will send the photos.";
+    (worth
+      ? "A gift of " + ask + " covers food, a health check and a place to sleep this month. Every gift today moves this one animal closer to a home. Reply to this message and I will send the photos."
+      : "I am not asking you for money today. If you can share this post, that is worth more than a small gift right now.");
   $("campaign").style.display = "block";
   $("copytext").textContent = text;
 });
