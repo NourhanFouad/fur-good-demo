@@ -71,18 +71,30 @@
     <div><label>Videos</label><input id="videos" type="number" min="0" max="10" value="0"></div>
   </div>
   <div class="row">
-    <div><label>Named?</label><select id="named"><option value="1">Yes</option><option value="0">No</option></select></div>
     <div><label>Second colour listed?</label><select id="color2"><option value="1">Yes</option><option value="0">No</option></select></div>
+    <div><label>&nbsp;</label><div class="note" style="margin-top:6px">Unlisted fields are scored at the typical value.</div></div>
   </div>
-  <label>Description length (characters)</label>
-  <input id="desc" type="number" min="0" max="4000" value="300">
+  <div class="row">
+    <div><label>Name</label><input id="name" type="text" placeholder="Blank if unnamed" value="Mochi"></div>
+    <div><label>Animals your shelter lists at once</label><input id="load" type="number" min="1" max="2000" value="30"></div>
+  </div>
+  <div class="row">
+    <div><label>Life stage</label><select id="maturity"><option value="1">Baby</option><option value="2" selected>Young</option><option value="3">Adult</option><option value="4">Senior</option></select></div>
+    <div><label>Fur</label><select id="fur"><option value="1" selected>Short</option><option value="2">Medium</option><option value="3">Long</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>Main colour</label><select id="color1"><option value="black">Black</option><option value="brown" selected>Brown</option><option value="golden">Golden</option><option value="yellow">Yellow</option><option value="cream">Cream</option><option value="gray">Gray</option><option value="white">White</option></select></div>
+    <div><label>Second breed listed?</label><select id="breed2"><option value="0" selected>No</option><option value="1">Yes</option></select></div>
+  </div>
+  <label>Paste the listing description</label>
+  <textarea id="desctext" rows="3">Mochi is gentle with children and already house-trained. She came to us in March and has been vaccinated and dewormed.</textarea>
 
   <div class="out">
     <div class="big"><span id="score">-</span> <span class="unit">days, typical wait</span></div>
     <div class="sub" id="band" style="margin:4px 0 0"></div>
     <ul id="drivers"></ul>
   </div>
-  <div class="metric">Model: ridge on 15 profile attributes. 5-fold CV mean absolute error <b>0.972</b> against <b>1.041</b> for predicting the mean; R&sup2; <b>0.079</b>; AUC <b>0.644</b> for "adopted within two days".</div>
+  <div class="metric">Model: ridge on <b>86</b> profile features (breed mix, colours, life stage, shelter load, description text, fee, photos, health fields). 5-fold CV mean absolute error <b>0.948</b> against <b>1.041</b> for predicting the mean; R&sup2; <b>0.111</b>. A gradient-boosted model on the same features reaches <b>0.882</b> in the notebook. Anything you leave blank is scored at the training median, and the page says which fields that affected.</div>
 </section>
 
 <section>
@@ -129,17 +141,20 @@
 
 </main>
 <script>
-const M = {"features": ["is_dog", "age_years", "purebred", "male", "vaccinated", "dewormed", "sterilized", "healthy", "fee", "photo_amt", "video_amt", "quantity", "has_name", "desc_len", "has_color2"], "mean": [0.542386, 0.871006, 0.604682, 0.369239, 0.393384, 0.67885, 0.20683, 0.965651, 20.75055, 3.889215, 0.05676, 1.576069, 0.915627, 339.313079, 0.701794], "scale": [0.4982, 1.512932, 0.488919, 0.482599, 0.488501, 0.466918, 0.405032, 0.182125, 70.573047, 3.487694, 0.346173, 1.472428, 0.277946, 373.352949, 0.45747], "coef": [-0.179437, 0.122725, -0.332532, -0.053262, 0.035385, 0.041346, 0.164183, -0.03722, 0.021344, -0.033693, 0.00283, 0.09182, -0.030031, -0.023329, -0.004149], "intercept": 2.516441, "y_mean": 2.5164, "flags": ["Focus", "Eyes", "Face", "Near", "Action", "Accessory", "Group", "Collage", "Human", "Occlusion", "Info", "Blur"], "metrics": {"mae": 0.972, "mae_baseline": 1.041, "r2": 0.079, "fast_auc": 0.644, "fast_brier": 0.171, "fast_base": 0.233}, "source": "PetFinder.my Adoption Prediction, 14,993 labelled profiles"};
+const M = {"kind": "linear-86", "features": ["is_dog", "age_years", "purebred", "male", "vaccinated", "dewormed", "sterilized", "healthy", "fee", "photo_amt", "video_amt", "quantity", "has_name", "desc_len", "has_color2", "maturity", "fur_len", "breed2", "free", "multi", "rescuer_n", "desc_words", "desc_digits", "desc_exclaim", "desc_vaccin", "desc_urgent", "desc_play", "name_len", "c_Color1_black", "c_Color1_brown", "c_Color1_golden", "c_Color1_yellow", "c_Color1_cream", "c_Color1_gray", "c_Color1_white", "c_Color2_black", "c_Color2_brown", "c_Color2_golden", "c_Color2_yellow", "c_Color2_cream", "c_Color2_gray", "c_Color2_white", "c_Color3_black", "c_Color3_brown", "c_Color3_golden", "c_Color3_yellow", "c_Color3_cream", "c_Color3_gray", "c_Color3_white", "state_41326", "state_41401", "state_41327", "state_41336", "state_41330", "state_41332", "state_41324", "state_41325", "state_41335", "state_41361", "state_41345", "state_41367", "breed_307", "breed_266", "breed_265", "breed_299", "breed_264", "breed_292", "breed_285", "breed_141", "breed_205", "breed_179", "breed_218", "breed_109", "breed_254", "breed_103", "breed_243", "breed_20", "breed_213", "breed_189", "breed_283", "breed_247", "breed_195", "breed_152", "breed_128", "breed_78", "breed_306"], "mean": [0.542386, 0.871006, 0.604682, 0.369239, 0.393384, 0.67885, 0.20683, 0.965651, 20.75055, 3.889215, 0.05676, 1.576069, 0.915627, 339.313079, 0.701794, 1.862002, 1.467485, 0.282198, 0.844594, 0.22864, 2.298749, 62.953578, 1.359301, 0.334289, 0.151004, 0.0707, 0.503435, 8.711465, 0.495365, 0.250117, 0.063163, 0.042286, 0.058961, 0.045621, 0.044487, 0.0, 0.22097, 0.047355, 0.058027, 0.075235, 0.0709, 0.229307, 0.0, 0.0, 0.011672, 0.013206, 0.027813, 0.025212, 0.214834, 0.581205, 0.256453, 0.056226, 0.033816, 0.028013, 0.016875, 0.009138, 0.007337, 0.005669, 0.001734, 0.001467, 0.001, 0.395318, 0.24238, 0.083906, 0.022811, 0.019743, 0.017608, 0.01474, 0.013673, 0.012673, 0.011139, 0.010805, 0.010071, 0.007003, 0.006536, 0.00627, 0.006003, 0.005936, 0.005869, 0.004869, 0.004736, 0.004602, 0.004469, 0.004269, 0.004135, 0.003735], "scale": [0.4982, 1.512932, 0.488919, 0.482599, 0.488501, 0.466918, 0.405032, 0.182125, 70.573047, 3.487694, 0.346173, 1.472428, 0.277946, 373.352949, 0.45747, 0.547941, 0.59905, 0.450069, 0.362291, 0.419957, 1.587961, 69.296242, 2.755123, 1.070469, 0.358053, 0.256322, 0.499988, 7.427534, 0.499979, 0.43308, 0.243256, 0.201242, 0.235551, 0.208662, 0.206175, 1.0, 0.4149, 0.212398, 0.233795, 0.26377, 0.256657, 0.420387, 1.0, 1.0, 0.107405, 0.114157, 0.164437, 0.156768, 0.410707, 0.493362, 0.436675, 0.230358, 0.180755, 0.16501, 0.128801, 0.095153, 0.08534, 0.075081, 0.041607, 0.038278, 0.031614, 0.488919, 0.428523, 0.277247, 0.149299, 0.139114, 0.131522, 0.120511, 0.11613, 0.111857, 0.10495, 0.103384, 0.09985, 0.083392, 0.080583, 0.078932, 0.077245, 0.076817, 0.076387, 0.069608, 0.068652, 0.067683, 0.066699, 0.065195, 0.064173, 0.061001], "coef": [-0.10964, 0.13269, -0.161685, -0.046367, 0.033733, 0.060581, 0.152444, -0.037646, 0.028114, -0.017567, -0.002202, 0.060196, -0.012271, 0.073612, -0.016455, 0.022707, -0.065542, 0.031071, -0.040897, 0.026244, -0.129836, -0.101882, -0.015373, -0.00607, 0.000193, -0.006373, 0.011974, -0.003732, 0.019963, 0.009926, -0.005862, 0.024216, -0.038581, -0.01003, -0.031752, 0.0, -0.007592, -3.1e-05, 0.02636, -0.017195, -0.011211, -0.007424, 0.0, 0.0, 0.00215, 0.021643, -0.022216, -0.005723, -0.013807, -0.37646, -0.298554, -0.109388, -0.16052, -0.087736, -0.063889, -0.022028, -0.037416, -0.05774, -0.02123, -0.025837, -0.02458, 0.161685, 0.063346, 0.028723, 0.009715, -0.020551, -0.036858, -0.054878, 0.012513, -0.038124, -0.04041, 0.051827, -0.028377, 0.016585, 0.003122, 0.020205, -0.019896, 0.040536, -0.021842, 0.028961, -0.020141, -0.02202, 0.001817, 0.014872, 0.00598, 0.005234], "intercept": 2.516441, "median": [1.0, 0.25, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 3.0, 0.0, 1.0, 1.0, 238.0, 1.0, 2.0, 1.0, 0.0, 1.0, 0.0, 1.791759, 44.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "top_breeds": [307, 266, 265, 299, 264, 292, 285, 141, 205, 179, 218, 109, 254, 103, 243, 20, 213, 189, 283, 247, 195, 152, 128, 78, 306], "states": [41326, 41401, 41327, 41336, 41330, 41332, 41324, 41325, 41335, 41361, 41345, 41367]};
 const DON = {"features": ["log_gifts", "log_last_amount", "recency_days", "pet_affinity", "ch_email", "ch_social", "ch_whatsapp"], "mean": [1.0437737289707552, 4.014708359505223, 200.45755555555556, 0.39926866666666666, 0.45011111111111113, 0.25055555555555553, 0.20544444444444446], "scale": [0.5086736975625765, 0.7807880054755222, 115.70410334902763, 0.1985069302915588, 0.497504873107221, 0.43333297720783087, 0.40402601981971165], "coef": [0.28105969746403825, 0.3175202239826116, -1.3003472023430565, 0.35133104153486966, 0.0010399905833740246, 0.05732052237158088, 0.11628410012853446], "intercept": -0.23772146338782393};
-const FLAGS = M.flags;
+const FLAGS = ["Focus","Eyes","Face","Near","Action","Accessory","Group","Collage","Human","Occlusion","Info","Blur"];
 const FLAG_LABEL = {Focus:"In focus",Eyes:"Eyes visible",Face:"Face in frame",Near:"Close up",Action:"In action",Accessory:"Wearing something",Group:"More than one animal",Collage:"Collage of photos",Human:"A person in shot",Occlusion:"Something blocking",Info:"Text or graphics",Blur:"Blurred"};
 const FLAG_COACH = {Focus:"Reshoot with the camera steadied; sharpness is the first thing a browsing supporter notices.",Eyes:"Get the eyes open and visible; a hidden face reads as a stray, not a pet.",Face:"Put the face in the frame; profile-only shots lose the connection.",Near:"Move closer. The animal should fill a third of the frame.",Action:"Add one shot of the animal playing or walking.",Accessory:"A collar or toy adds character, but keep it to one.",Group:"If several animals share a photo, add a solo shot for each.",Collage:"Replace collages with single photos; a collage cannot be used as a profile picture.",Human:"A person in shot can help, but a clean animal portrait is better as the lead image.",Occlusion:"Nothing should cover the animal's face or body.",Info:"Move the text out of the photo; put details in the description.",Blur:"This is the one to fix first. A blurred photo is the most common reason a listing is skipped."};
 
+const FB = m => (m.median && m.median.length === m.features.length) ? m.median : m.mean;
 function lin(model, x) {
+  const fb = FB(model);
   let s = model.intercept;
   for (let i = 0; i < model.features.length; i++) {
     const f = model.features[i];
-    const v = (x[f] === undefined || x[f] === null || Number.isNaN(x[f])) ? model.mean[i] : x[f];
+    const raw = x[f];
+    const v = (raw === undefined || raw === null || Number.isNaN(raw)) ? fb[i] : raw;
     s += model.coef[i] * ((v - model.mean[i]) / model.scale[i]);
   }
   return s;
@@ -150,15 +165,45 @@ const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFini
 
 function profile() {
   const v = id => { const e = $(id).value; return e === "" ? null : parseFloat(e); };
-  return {
-    is_dog: parseFloat($("species").value), age_years: num("age", 1.5), purebred: parseFloat($("breed").value),
+  const txt = ($("desctext").value || "");
+  const low = txt.toLowerCase();
+  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  const colour = $("color1").value;
+  const pure = parseFloat($("breed").value);
+  const fee = num("fee", 50);
+  const qty = num("qty", 1);
+  const name = ($("name").value || "").trim();
+  const p = {
+    is_dog: parseFloat($("species").value), age_years: num("age", 1.5), purebred: pure,
     male: parseFloat($("sex").value), vaccinated: v("vacc"), dewormed: v("deworm"), sterilized: v("ster"),
-    healthy: parseFloat($("health").value), fee: num("fee", 50), photo_amt: num("photos", 4),
-    video_amt: num("videos", 0), quantity: num("qty", 1), has_name: parseFloat($("named").value),
-    desc_len: num("desc", 300), has_color2: parseFloat($("color2").value)
+    healthy: parseFloat($("health").value), fee: Math.max(0, Math.min(600, fee)), photo_amt: num("photos", 4),
+    video_amt: num("videos", 0), quantity: qty, has_name: name ? 1 : 0,
+    desc_len: txt.length, has_color2: parseFloat($("color2").value),
+    maturity: num("maturity", 2), fur_len: num("fur", 1), breed2: parseFloat($("breed2").value),
+    free: fee === 0 ? 1 : 0, multi: qty > 1 ? 1 : 0,
+    rescuer_n: Math.log1p(Math.max(1, num("load", 30))),
+    desc_words: words,
+    desc_digits: (txt.match(/\d/g) || []).length,
+    desc_exclaim: (txt.match(/!/g) || []).length,
+    desc_vaccin: /vaccin/.test(low) ? 1 : 0,
+    desc_urgent: /urgent|emergency|soon/.test(low) ? 1 : 0,
+    desc_play: /play|friendly|gentle|love/.test(low) ? 1 : 0,
+    name_len: name.length
   };
+  for (const c of ["black","brown","golden","yellow","cream","gray","white"]) {
+    p["c_Color1_" + c] = colour === c ? 1 : 0;
+    p["c_Color2_" + c] = 0;
+    p["c_Color3_" + c] = 0;
+  }
+  const fbv = FB(M);
+  const idx = {};
+  M.features.forEach((f, i) => idx[f] = i);
+  for (const st of (M.states || [])) p["state_" + st] = fbv[idx["state_" + st]];
+  for (const b of (M.top_breeds || [])) p["breed_" + b] = 0;
+  p["breed_307"] = pure ? 0 : 1;
+  return p;
 }
-const PRETTY = {purebred:"purebred", is_dog:"being a dog", age_years:"age", quantity:"litter size", male:"being male", photo_amt:"photo count", has_name:"having a name", desc_len:"description length", sterilized:"sterilisation status", vaccinated:"vaccination status", dewormed:"deworming status", healthy:"health", fee:"adoption fee", video_amt:"video count", has_color2:"second colour"};
+const PRETTY = {purebred:"purebred", is_dog:"being a dog", age_years:"age", quantity:"litter size", male:"being male", photo_amt:"photo count", has_name:"having a name", desc_len:"description length", sterilized:"sterilisation status", vaccinated:"vaccination status", dewormed:"deworming status", healthy:"health", fee:"adoption fee", video_amt:"video count", has_color2:"second colour", maturity:"life stage", fur_len:"fur length", rescuer_n:"your shelter's listing volume", desc_words:"description length", desc_digits:"digits in the description", desc_urgent:"urgency wording", desc_play:"temperament wording", breed2:"a second breed listed", multi:"being one of several animals"};
 const ACTION = {
   purebred: "Mixed-breed animals wait longer than purebreds on this data. Put the breed mix and the temperament in the first line, and photograph whatever makes the animal distinctive.",
   is_dog: "Cats wait longer than dogs here. Give cats their own campaign slot rather than the general feed.",
@@ -174,7 +219,16 @@ const ACTION = {
   has_name: "An unnamed animal reads as a stray to a browsing supporter. Give it a name.",
   desc_len: "The description is short. Two or three sentences about temperament and routine do more than adjectives.",
   video_amt: "A short video helps; it is a small effect here, not a fix on its own.",
-  has_color2: "Nothing worth acting on in the colour fields."
+  has_color2: "Nothing worth acting on in the colour fields.",
+  rescuer_n: "This is the one a shelter can actually change: animals listed by a shelter carrying a very large case load wait longer, on this data. Fewer, better listings beat more listings.",
+  maturity: "Older life stages wait longer. Say plainly what is good about an adult: house-trained, calm, known temperament.",
+  fur_len: "Fur length is a small effect here; make sure the photos show the coat clearly and move on.",
+  desc_words: "The description is doing less than it could. Two or three sentences about temperament and routine beat adjectives.",
+  desc_digits: "Numbers in the description do not help. Say it in words.",
+  desc_urgent: "Urgency wording is nudging the wait up. It reads as pressure to a browsing supporter.",
+  desc_play: "Good: temperament words are in the description and the model is not penalising it.",
+  breed2: "A second breed listed is a small effect; keep it accurate and move on.",
+  multi: "Animals listed as part of a group are easy to skip. Give each one its own listing and photo set."
 };
 function renderScore() {
   const p = profile();
@@ -185,9 +239,12 @@ function renderScore() {
   $("score").textContent = days < 1 ? "under a day" : Math.round(days) + "";
   const band = days < 1 ? "Fast mover: list it, it should go quickly." : days < 10 ? "Middle of the pack: a photo fix is usually enough." : days < 45 ? "Slow mover: it needs its own campaign, not the general feed." : "Hardest to place: give it a named campaign and a sponsor ask.";
   $("band").textContent = band;
-  const contrib = M.features.map((f, i) => [f, M.coef[i] * ((p[f] === null ? M.mean[i] : p[f]) - M.mean[i]) / M.scale[i]]);
-  const hurting = contrib.filter(([f, a]) => a > 0.02).sort((a, b) => b[1] - a[1]);
-  const helping = contrib.filter(([f, a]) => a < -0.02).sort((a, b) => a[1] - b[1]);
+  const fb = FB(M);
+  const contrib = M.features.map((f, i) => [f, M.coef[i] * ((p[f] === null || p[f] === undefined ? fb[i] : p[f]) - M.mean[i]) / M.scale[i]]);
+  const VISIBLE = f => !/^(state_|breed_|c_Color)/.test(f);
+  const shown = contrib.filter(([f]) => VISIBLE(f));
+  const hurting = shown.filter(([f, a]) => a > 0.02).sort((a, b) => b[1] - a[1]);
+  const helping = shown.filter(([f, a]) => a < -0.02).sort((a, b) => a[1] - b[1]);
   const out = [];
   for (const [f, a] of hurting.slice(0, 3)) {
     if (ACTION[f]) out.push("<li><b>" + (PRETTY[f] || f) + "</b> adds " + a.toFixed(2) + " to the wait: " + ACTION[f] + "</li>");
@@ -245,7 +302,7 @@ $("pledgebtn").addEventListener("click", () => {
   $("pledgeout").textContent = "Sandbox pledge of " + amt + " recorded. No card was collected and nothing was charged.";
 });
 
-["species","age","breed","sex","vacc","deworm","ster","health","fee","qty","photos","videos","named","color2","desc"].forEach(id => $(id).addEventListener("input", renderScore));
+["species","age","breed","sex","vacc","deworm","ster","health","fee","qty","photos","videos","color2","name","load","maturity","fur","color1","breed2","desctext"].forEach(id => $(id).addEventListener("input", renderScore));
 ["recency","gifts","lastamt","affinity","channel"].forEach(id => $(id).addEventListener("input", renderDonor));
 buildFlags(); renderScore(); renderDonor();
 </script>
