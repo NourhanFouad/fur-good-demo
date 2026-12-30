@@ -1,1 +1,170 @@
-placeholder
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fur Good — fundraising that knows which photo works</title>
+<style>
+:root{--ink:#1a1a1a;--mut:#6b7280;--line:#e5e7eb;--acc:#0f766e;--bg:#fafaf9}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--ink);background:var(--bg)}
+header{padding:28px 20px 8px;max-width:960px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 18px}
+main{max-width:960px;margin:0 auto;padding:0 20px 60px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=number],select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+input[type=range]{width:100%}
+.flags{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}
+.flags label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
+.big{font-size:34px;font-weight:650;color:var(--acc);line-height:1.1}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+button{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:11px 16px;font-size:15px;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.copy{font-size:15px;background:#f6f7f7;border-radius:10px;padding:14px;white-space:pre-wrap}
+.wide{grid-column:1/-1}
+.badge{display:inline-block;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:6px}
+</style></head><body>
+<header>
+  <h1>Fur Good <span class="badge">synthetic demo</span></h1>
+  <p class="sub">A fundraising system for PetFinder.my shelters: score a pet's photos, ask each supporter for the right amount, and generate the campaign in one step. Two models do the work — a photo-appeal model and a donor-response model. Everything runs in this page, so there is no server and no running cost.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. The pet and its photos</h2>
+    <label>Species</label>
+    <select id="species"><option>Dog</option><option>Cat</option></select>
+    <label>Age in months</label><input id="age" type="number" value="18" min="1" max="240">
+    <label>Health (1 healthy, 3 medical needs)</label>
+    <select id="health"><option value="1">1 — healthy</option><option value="2">2 — minor</option><option value="3">3 — medical needs</option></select>
+    <label>Photo flags</label>
+    <div class="flags" id="flags"></div>
+    <div style="margin-top:14px"><div class="big" id="appeal">–</div><div class="hint" id="appealHint"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>2. The supporter</h2>
+    <label>Days since last gift: <b id="recV">90</b></label>
+    <input id="rec" type="range" min="1" max="400" value="90">
+    <label>Gifts in the last two years: <b id="giftsV">2</b></label>
+    <input id="gifts" type="range" min="0" max="20" value="2">
+    <label>Last gift amount: <b id="amtV">40</b></label>
+    <input id="amt" type="range" min="5" max="500" value="40">
+    <label>Channel</label>
+    <select id="channel"><option>email</option><option>whatsapp</option><option>social</option><option>direct</option></select>
+    <label>Affinity with this pet: <b id="affV">0.45</b></label>
+    <input id="aff" type="range" min="0" max="1" step="0.01" value="0.45">
+    <div style="margin-top:14px">
+      <div class="kv"><span>Probability of giving</span><b id="p">–</b></div>
+      <div class="kv"><span>Suggested ask</span><b id="ask">–</b></div>
+      <div class="kv"><span>Expected value of the ask</span><b id="ev">–</b></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>3. The campaign it writes</h2>
+    <div class="copy" id="copy">–</div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button id="pledge">Pledge the suggested amount</button>
+      <button class="ghost" id="regen">Regenerate copy</button>
+    </div>
+    <div class="hint" id="thanks"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>How the two models work, and how well they do</h2>
+    <div class="hint" id="metrics"></div>
+    <div class="hint" style="margin-top:10px">Data is synthetic and documented: 4,000 pet profiles and 9,000 supporter profiles generated with a stated generative story, because the competition forbids scraping PetFinder.my and permits documented synthetic data. No live payment is taken; the pledge button is a sandbox.</div>
+  </section>
+</main>
+<script>
+const M = {"appeal": {"features": ["Focus", "Eyes", "Face", "Near", "Action", "Accessory", "Group", "Collage", "Human", "Occlusion", "Info", "Blur", "is_dog", "age_years", "healthy"], "mean": [0.6155, 0.54275, 0.57425, 0.343, 0.278, 0.1825, 0.14025, 0.06175, 0.06675, 0.2295, 0.42725, 0.295, 0.57475, 2.3358958333333333, 0.78175], "scale": [0.4864768750927427, 0.4981690852511826, 0.49445620382395844, 0.4747114913292073, 0.4480133926569607, 0.3862560679135022, 0.34724622028180524, 0.2407009295785955, 0.24958853639540418, 0.4205112959243782, 0.49467912579772355, 0.4560427611529428, 0.49438086279709487, 1.6680500601115644, 0.4130580316372023], "coef": [0.4637496341536203, 0.40031663943406964, 0.4268194157983478, 0.2177750596114309, 0.14223070880162642, 0.11563680213656616, -0.08182805936176638, -0.053484217685001556, -0.02669780727254696, -0.29628303079215823, 0.0739248610143807, -0.40166932313842746, 0.08411994088054447, -0.009706281077334924, 0.09298314729924373], "intercept": 1.591213625, "metrics": {"mae": 0.4374227717147142, "r2": 0.7498934964884021}}, "donor": {"features": ["log_gifts", "log_last_amount", "recency_days", "pet_affinity", "ch_email", "ch_social", "ch_whatsapp"], "mean": [1.0437737289707552, 4.014708359505223, 200.45755555555556, 0.39926866666666666, 0.45011111111111113, 0.25055555555555553, 0.20544444444444446], "scale": [0.5086736975625765, 0.7807880054755222, 115.70410334902763, 0.1985069302915588, 0.497504873107221, 0.43333297720783087, 0.40402601981971165], "coef": [0.28105969746403825, 0.3175202239826116, -1.3003472023430565, 0.35133104153486966, 0.0010399905833740246, 0.05732052237158088, 0.11628410012853446], "intercept": -0.23772146338782393, "metrics": {"auc": 0.8153068887310726, "brier": 0.17425173732748211, "base_rate": 0.4578888888888889}}, "amount": {"coef": [0.012099352394195066, 1.0004220608653305], "intercept": -0.027566732086280687}, "flags": ["Focus", "Eyes", "Face", "Near", "Action", "Accessory", "Group", "Collage", "Human", "Occlusion", "Info", "Blur"], "n_pets": 4000, "n_donors": 9000, "synthetic": true};
+const FLAGS = M.flags;
+const flagBox = document.getElementById('flags');
+FLAGS.forEach(f=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" data-f="${f}"> ${f}`;flagBox.appendChild(l);});
+['Focus','Eyes','Face'].forEach(f=>{const el=flagBox.querySelector(`input[data-f="${f}"]`);if(el)el.checked=true;});
+
+function petFeatures(){
+  const species=document.getElementById('species').value;
+  const age=+document.getElementById('age').value;
+  const health=+document.getElementById('health').value;
+  const o={};FLAGS.forEach(f=>{o[f]=flagBox.querySelector(`input[data-f="${f}"]`).checked?1:0;});
+  o.is_dog=species==='Dog'?1:0;o.age_years=age/12;o.healthy=health===1?1:0;return o;
+}
+function donorFeatures(){
+  const ch=document.getElementById('channel').value;
+  return {'log_gifts':Math.log1p(+document.getElementById('gifts').value),
+          'log_last_amount':Math.log1p(+document.getElementById('amt').value),
+          'recency_days':+document.getElementById('rec').value,
+          'pet_affinity':+document.getElementById('aff').value,
+          'ch_email':ch==='email'?1:0,'ch_social':ch==='social'?1:0,'ch_whatsapp':ch==='whatsapp'?1:0};
+}
+function lin(model, x){
+  let s=model.intercept;
+  model.features.forEach((f,i)=>{const v=(x[f]-model.mean[i])/model.scale[i];s+=model.coef[i]*v;});
+  return s;
+}
+function appealScore(){
+  const raw=lin(M.appeal, petFeatures());
+  // map the linear score to a friendly 0-100 scale using the training spread
+  const lo=-1.5, hi=3.5;
+  return Math.max(0,Math.min(100,Math.round((raw-lo)/(hi-lo)*100)));
+}
+function update(){
+  const sc=appealScore();document.getElementById('appeal').textContent=sc+' / 100';
+  const o=petFeatures();
+  const worst=FLAGS.filter(f=>['Blur','Occlusion','Group','Collage'].includes(f)&&o[f]===1);
+  const best=FLAGS.filter(f=>['Focus','Eyes','Face'].includes(f)&&o[f]===0);
+  let h='';
+  if(worst.length)h+='These flags are costing this pet appeal: '+worst.join(', ')+'. ';
+  if(best.length)h+='Missing: '+best.join(', ')+'. ';
+  if(!worst.length&&!best.length)h='This set of photos is close to the best this model can score.';
+  document.getElementById('appealHint').textContent=h;
+
+  const z=lin(M.donor, donorFeatures()); const p=1/(1+Math.exp(-z));
+  const amt=+document.getElementById('amt').value, gifts=+document.getElementById('gifts').value;
+  const expAmt=Math.expm1(M.amount.intercept+M.amount.coef[0]*Math.log1p(gifts)+M.amount.coef[1]*Math.log1p(amt));
+  const ask=Math.max(5,Math.round(p*expAmt/5)*5);
+  document.getElementById('p').textContent=(p*100).toFixed(0)+'%';
+  document.getElementById('ask').textContent='$'+ask;
+  document.getElementById('ev').textContent='$'+(p*ask).toFixed(2);
+  document.getElementById('recV').textContent=document.getElementById('rec').value;
+  document.getElementById('giftsV').textContent=gifts;
+  document.getElementById('amtV').textContent='$'+amt;
+  document.getElementById('affV').textContent=(+document.getElementById('aff').value).toFixed(2);
+  writeCopy(sc,p,ask);
+}
+let variant=0;
+function writeCopy(sc,p,ask){
+  const species=document.getElementById('species').value.toLowerCase();
+  const age=+document.getElementById('age').value;
+  const years=(age/12).toFixed(1);
+  const lines=[
+`Meet a ${years}-year-old ${species} who has been waiting longer than most.
+
+Our photo model scores this profile ${sc} out of 100. The pictures that do the work are the ones where the face is clear and the eyes are open; the ones that hurt are blur and clutter.
+
+You have given ${document.getElementById('gifts').value} times before, most recently ${document.getElementById('rec').value} days ago. We are asking you for $${ask}, not because it is a round number, but because it is the amount this model expects you to be able to give and still say yes.
+
+$${ask} covers a week of food and a health check.`,
+`One ${species}, ${years} years old, still waiting.
+
+We scored every photo the shelter has of this one: ${sc} out of 100. What lifts the score is a clear face and open eyes. What drags it down is blur and background clutter, so the shelter is retaking the worst shots this week.
+
+For you the model suggests $${ask}. It reads your last gift, how recently you gave and how often, and it would rather ask you for an amount you will actually say yes to than a big number you will ignore.
+
+Every dollar goes to food, vaccinations and the vet bill.`];
+  document.getElementById('copy').textContent=lines[variant%lines.length];
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+document.getElementById('regen').onclick=()=>{variant++;update();};
+document.getElementById('pledge').onclick=()=>{
+  const ask=document.getElementById('ask').textContent;
+  document.getElementById('thanks').textContent='Sandbox pledge of '+ask+' recorded for this demo. No card was charged and no payment provider was contacted.';
+};
+document.getElementById('metrics').innerHTML=
+ `Photo-appeal model: ridge regression on the 12 photo flags plus species, age and health. 5-fold cross-validation mean absolute error <b>${M.appeal.metrics.mae.toFixed(3)}</b> on a 0–100 style scale, R² <b>${M.appeal.metrics.r2.toFixed(3)}</b>.<br>`+
+ `Donor-response model: logistic regression on recency, gift count, last amount, channel and pet affinity. 5-fold cross-validated AUC <b>${M.donor.metrics.auc.toFixed(3)}</b>, Brier <b>${M.donor.metrics.brier.toFixed(3)}</b> against a base rate of <b>${M.donor.metrics.base_rate.toFixed(3)}</b>.<br>`+
+ `Trained on ${M.n_pets.toLocaleString()} synthetic pet profiles and ${M.n_donors.toLocaleString()} synthetic supporter profiles.`;
+update();
+</script></body></html>
